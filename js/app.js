@@ -432,7 +432,7 @@ function telaAjustes(msg = "") {
 }
 
 async function iniciar() {
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {});
   $("#abrir-ajustes").onclick = () => telaAjustes();
   if (!CONFIG.CLIENT_ID) return telaAjustes("Cole o Client ID do cadastro na Microsoft (veja o README).");
   let conta;
