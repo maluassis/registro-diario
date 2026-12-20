@@ -26,21 +26,33 @@ input { font: inherit; }
 /* Topo */
 .topo {
   position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: flex-end; gap: 8px;
   background: var(--turquesa);
-  padding: calc(env(safe-area-inset-top) + 8px) 8px 6px;
+  padding: calc(env(safe-area-inset-top) + 10px) 0 0 16px;
   box-shadow: 0 1px 6px rgba(0,0,0,.08);
 }
-.barra { display: flex; align-items: center; gap: 4px; }
-.titulo { flex: 1; text-align: center; font-weight: 600; text-transform: none; }
+.topo-texto { flex: 1; min-width: 0; padding-bottom: 8px; }
+#data { font-weight: 700; font-size: 18px; line-height: 1.25; }
 #data::first-letter { text-transform: uppercase; }
+.barra { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
 .seta {
-  width: 44px; height: 44px; border: 0; border-radius: 50%;
-  background: rgba(255,255,255,.35); font-size: 28px; line-height: 1;
+  width: 40px; height: 40px; border: 0; border-radius: 50%;
+  background: rgba(255,255,255,.4); font-size: 26px; line-height: 1;
 }
+#gatos { height: 96px; width: auto; flex: none; display: block; }
+#gatos[hidden] { display: none; }
 .status {
-  display: block; margin: 4px auto 0; border: 0; background: none;
+  display: block; margin: 4px 0 0; padding: 0; border: 0; background: none; text-align: left;
   font-size: 13px; min-height: 18px; color: #12403e;
 }
+.aviso-flutuante {
+  position: fixed; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 16px); z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: var(--texto); color: #fff; border-radius: 14px; padding: 12px 14px;
+  box-shadow: 0 4px 16px rgba(0,0,0,.2); max-width: 616px; margin: 0 auto;
+}
+.aviso-flutuante[hidden] { display: none; }
+.aviso-flutuante button { border: 0; background: var(--rosa); color: var(--texto); border-radius: 10px; padding: 8px 12px; font-weight: 700; }
 .status.erro, .status.offline { color: var(--rosa-forte); font-weight: 600; }
 .link { border: 0; background: none; text-decoration: underline; font-size: 13px; padding: 2px 4px; }
 

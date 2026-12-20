@@ -14,16 +14,18 @@
 </head>
 <body>
   <header class="topo">
-    <div class="barra">
-      <button id="ant" class="seta" aria-label="dia anterior">‹</button>
-      <div class="titulo">
-        <div id="data"></div>
+    <div class="topo-texto">
+      <div id="data"></div>
+      <div class="barra">
+        <button id="ant" class="seta" aria-label="dia anterior">‹</button>
+        <button id="prox" class="seta" aria-label="dia seguinte">›</button>
         <button id="hoje" class="link" hidden>voltar para hoje</button>
       </div>
-      <button id="prox" class="seta" aria-label="dia seguinte">›</button>
+      <button id="status" class="status"></button>
     </div>
-    <button id="status" class="status"></button>
+    <img id="gatos" alt="" hidden>
   </header>
+  <div id="aviso" class="aviso-flutuante" hidden></div>
 
   <main id="app" hidden>
     <div id="conteudo"></div>

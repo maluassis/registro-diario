@@ -66,6 +66,22 @@ export async function ler(relativo) {
   return { texto: await conteudo.text(), etag: meta.eTag };
 }
 
+/** Baixa um arquivo binário do cofre (imagem) como data URL, ou null se não existe. */
+export async function lerImagem(relativo) {
+  const t = await token();
+  const r = await fetch(`${GRAPH}/${caminho(relativo)}`, { headers: { Authorization: `Bearer ${t}` } });
+  if (!r.ok) return null;
+  const meta = await r.json();
+  const img = await fetch(meta["@microsoft.graph.downloadUrl"]);
+  if (!img.ok) return null;
+  const blob = await img.blob();
+  return new Promise(ok => {
+    const leitor = new FileReader();
+    leitor.onload = () => ok(leitor.result);
+    leitor.readAsDataURL(blob);
+  });
+}
+
 /**
  * Grava um arquivo do cofre.
  * Com etag: só grava se ninguém mudou o arquivo desde a leitura (senão, Conflito).

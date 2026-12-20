@@ -11,6 +11,9 @@ export const CONFIG = {
   // Dentro do cofre (iguais às configurações do plugin Daily Notes).
   PASTA_DIARIAS: "Daily Notes",
   MODELO: "Extras/Templates/Daily Notes.md",
+
+  // Ilustração do cabeçalho (a mesma do painel). Lida do OneDrive, nunca publicada.
+  BANNER: "Extras/Painel/gatinhos_banner.png",
 };
 
 // Permite trocar o Client ID e o caminho pela tela de Ajustes, sem editar o código.

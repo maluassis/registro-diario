@@ -1,6 +1,6 @@
 // Guarda os arquivos do app para ele abrir rápido e funcionar como app instalado.
 // As notas nunca ficam aqui: elas vêm sempre do OneDrive.
-const VERSAO = "registro-v3";
+const VERSAO = "registro-v4";
 const ARQUIVOS = [
   "./", "index.html", "css/app.css", "js/app.js", "js/nota.js", "js/onedrive.js", "js/config.js",
   "vendor/msal-browser.min.js", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png",

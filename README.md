@@ -12,6 +12,16 @@ App para o celular que registra o dia direto nas notas diárias do Obsidian (`Da
 - Navega entre os dias (‹ ›). Se a nota do dia não existe, cria pelo modelo `Extras/Templates/Daily Notes.md` no primeiro registro.
 - Mesma regra do cofre: campo vazio = não registrei; 0 = registrei e não houve. Tocar de novo na opção marcada apaga.
 
+## Atalhos na tela inicial
+
+Segure o dedo no ícone do app para ver os atalhos; arraste um deles para a tela inicial para ter um botão próprio.
+
+- **Ponto:** marca ▶ Comecei / ■ Parei na hora, sem precisar tocar em mais nada. Um aviso mostra o horário e oferece **Desfazer** por 8 segundos.
+- **O que fiz:** abre já no campo de escrever.
+- **Saúde:** abre no cartão de saúde e hábitos.
+
+A ilustração dos gatinhos no cabeçalho vem do cofre (`Extras/Painel/gatinhos_banner.png`), lida do OneDrive depois do login; ela não fica neste repositório.
+
 ## Cuidados com a nota
 
 - Só mexe nas propriedades que você tocou e na seção "O que fiz hoje". O resto do arquivo fica igual.

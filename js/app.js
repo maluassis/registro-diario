@@ -88,6 +88,7 @@ function aplicarPonto(lista, ops) {
       lista[aberto] = `${hhmm(lerIntervalo(lista[aberto]).ini)}-${hhmm(op.min)}`;
     }
     if (op.tipo === "adicionar") lista.push(op.valor);
+    if (op.tipo === "definir") lista = [...op.lista];
     if (op.tipo === "remover") {
       const i = lista.indexOf(op.valor);
       if (i >= 0) lista.splice(i, 1);
@@ -99,10 +100,13 @@ function aplicarPonto(lista, ops) {
 function aplicar(texto, p) {
   const props = { ...p.props };
   if (p.ponto.length) {
-    const ponto = aplicarPonto(lerPropriedades(texto).ponto, p.ponto);
+    const antes = lerPropriedades(texto).ponto;
+    const ponto = aplicarPonto(antes, p.ponto);
     props.ponto = ponto.length ? ponto : null;
     const h = horasDoPonto(ponto);
+    // As horas seguem o ponto; se o ponto deixou de ter intervalo fechado, elas voltam a ficar vazias.
     if (h !== null) props.horas_trabalho = h;
+    else if (horasDoPonto(antes) !== null) props.horas_trabalho = null;
   }
   let t = Object.keys(props).length ? definirPropriedades(texto, props) : texto;
   for (const f of p.fiz) {
@@ -364,8 +368,7 @@ function ligarEventos() {
       i >= 0 ? lista.splice(i, 1) : lista.push(a);
       definir("atividades", lista.length ? lista : null);
     } else if (b.dataset.acao === "ponto") {
-      const aberto = intervaloAberto(valorAtual("ponto")) >= 0;
-      alterar(p => p.ponto.push({ tipo: aberto ? "parar" : "comecar", min: agoraMin() }));
+      baterPonto();
     } else if (b.dataset.tirarPonto) {
       if (confirm(`Apagar o intervalo ${b.dataset.tirarPonto}?`)) alterar(p => p.ponto.push({ tipo: "remover", valor: b.dataset.tirarPonto }));
     } else if (b.dataset.tirarEntrada) {
@@ -414,6 +417,60 @@ function ligarEventos() {
   }, 30000);
 }
 
+// ---------- Atalhos da tela inicial ----------
+
+let timerAviso = null;
+function aviso(texto, desfazer) {
+  const el = $("#aviso");
+  el.innerHTML = `<span>${esc(texto)}</span>${desfazer ? "<button>Desfazer</button>" : ""}`;
+  el.hidden = false;
+  if (desfazer) el.querySelector("button").onclick = () => { desfazer(); el.hidden = true; };
+  clearTimeout(timerAviso);
+  timerAviso = setTimeout(() => { el.hidden = true; }, 8000);
+}
+
+function baterPonto() {
+  const antes = valorAtual("ponto") ?? [];
+  const aberto = intervaloAberto(antes) >= 0;
+  const min = agoraMin();
+  alterar(p => p.ponto.push({ tipo: aberto ? "parar" : "comecar", min }));
+  const total = horasDoPonto(valorAtual("ponto"));
+  const msg = aberto
+    ? `■ Parei às ${hhmm(min)}${total !== null ? ` · ${br(total)} h no dia` : ""}`
+    : `▶ Comecei às ${hhmm(min)}`;
+  aviso(msg, () => alterar(p => p.ponto.push({ tipo: "definir", lista: antes })));
+}
+
+function executarAtalho() {
+  const q = new URLSearchParams(location.search);
+  const acao = q.get("acao"), ir = q.get("ir");
+  if (!acao && !ir) return;
+  history.replaceState(null, "", location.pathname); // não repetir ao recarregar
+  if (acao === "ponto") {
+    baterPonto();
+    $(".card.trabalho")?.scrollIntoView({ block: "start" });
+  }
+  if (ir === "fiz") {
+    $(".card.fiz")?.scrollIntoView({ block: "center" });
+    $("[data-form=fiz] input")?.focus();
+  }
+  if (ir === "saude") $(".card.saude")?.scrollIntoView({ block: "start" });
+}
+
+// ---------- Gatinhos do cabeçalho ----------
+
+async function carregarGatos() {
+  const img = $("#gatos");
+  const chave = "registro.gatos";
+  const guardada = localStorage.getItem(chave);
+  if (guardada) { img.src = guardada; img.hidden = false; return; }
+  const url = await od.lerImagem(CONFIG.BANNER).catch(() => null);
+  if (!url) return;
+  img.src = url;
+  img.hidden = false;
+  try { localStorage.setItem(chave, url); } catch { /* sem espaço: busca de novo na próxima vez */ }
+}
+
 // ---------- Ajustes e login ----------
 
 function telaAjustes(msg = "") {
@@ -446,7 +503,9 @@ async function iniciar() {
   $("#app").hidden = false;
   $("#sair").onclick = () => od.sair();
   ligarEventos();
-  carregar(hoje());
+  carregarGatos();
+  await carregar(hoje());
+  if (est.carregado) executarAtalho();
 }
 
 iniciar();
