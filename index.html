@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Registro diário</title>
+  <meta name="theme-color" content="#60C9C5">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Registro">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="barra">
+      <button id="ant" class="seta" aria-label="dia anterior">‹</button>
+      <div class="titulo">
+        <div id="data"></div>
+        <button id="hoje" class="link" hidden>voltar para hoje</button>
+      </div>
+      <button id="prox" class="seta" aria-label="dia seguinte">›</button>
+    </div>
+    <button id="status" class="status"></button>
+  </header>
+
+  <main id="app" hidden>
+    <div id="conteudo"></div>
+    <footer class="rodape">
+      <button id="abrir-ajustes" class="link">ajustes</button> ·
+      <button id="sair" class="link">sair</button>
+    </footer>
+  </main>
+
+  <main id="entrar" class="centro" hidden>
+    <h1>Registro diário</h1>
+    <p>Entre com a sua conta Microsoft para ler e gravar as notas diárias do cofre no OneDrive.</p>
+    <button class="grande">Entrar com a Microsoft</button>
+  </main>
+
+  <main id="ajustes" class="centro" hidden>
+    <h1>Ajustes</h1>
+    <p class="msg aviso leve"></p>
+    <form>
+      <label>Client ID (cadastro na Microsoft)<input name="CLIENT_ID" autocomplete="off" spellcheck="false"></label>
+      <label>Cofre, a partir da raiz do OneDrive<input name="COFRE" spellcheck="false"></label>
+      <label>Pasta das notas diárias, dentro do cofre<input name="PASTA_DIARIAS" spellcheck="false"></label>
+      <label>Modelo da nota diária, dentro do cofre<input name="MODELO" spellcheck="false"></label>
+      <button class="grande">Salvar</button>
+    </form>
+  </main>
+
+  <script src="vendor/msal-browser.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
