@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   lerPropriedades, definirPropriedades, lerOQueFiz, adicionarOQueFiz, removerOQueFiz,
   lerIntervalo, intervaloAberto, horasDoPonto, preencherModelo,
+  lerEntrada, adicionarNaEntrada, removerDaEntrada,
 } from "../js/nota.js";
 
 const NOTA = `---
@@ -84,6 +85,23 @@ test("O que fiz hoje: lê, acrescenta antes do item vazio e remove", () => {
 test("O que fiz hoje: cria a seção se não existir", () => {
   const novo = adicionarOQueFiz("---\na: 1\n---\ntexto\n", "algo");
   assert.deepEqual(lerOQueFiz(novo), ["algo"]);
+});
+
+test("Entrada: acrescenta, lê e remove trechos sem mexer no texto já escrito", () => {
+  assert.deepEqual(lerEntrada(NOTA), []);
+  let t = adicionarNaEntrada(NOTA, "Outra dor: joelho direito, leve");
+  assert.match(t, /\n\*\*Entrada\*\*: Outra dor: joelho direito, leve\n/);
+  t = adicionarNaEntrada(t, "Outro remédio: dorflex, 1 dose");
+  assert.deepEqual(lerEntrada(t), ["Outra dor: joelho direito, leve", "Outro remédio: dorflex, 1 dose"]);
+  t = removerDaEntrada(t, "Outra dor: joelho direito, leve");
+  assert.deepEqual(lerEntrada(t), ["Outro remédio: dorflex, 1 dose"]);
+  const escrito = NOTA.replace(/\*\*Entrada\*\*: ?/, "**Entrada**: dia corrido");
+  assert.match(adicionarNaEntrada(escrito, "Outra dor: x"), /\*\*Entrada\*\*: dia corrido · Outra dor: x\n/);
+});
+
+test("Entrada: cria a linha antes de O que fiz hoje se não existir", () => {
+  const t = adicionarNaEntrada("---\na: 1\n---\n\n#### O que fiz hoje\n- \n", "Outra dor: x");
+  assert.match(t, /\*\*Entrada\*\*: Outra dor: x\n\n#### O que fiz hoje/);
 });
 
 test("ponto: intervalos, aberto e soma com 2 casas", () => {

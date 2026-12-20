@@ -3,6 +3,7 @@ import * as od from "./onedrive.js";
 import {
   lerPropriedades, definirPropriedades, lerOQueFiz, adicionarOQueFiz, removerOQueFiz,
   lerIntervalo, intervaloAberto, horasDoPonto, hhmm, preencherModelo,
+  lerEntrada, adicionarNaEntrada, removerDaEntrada,
 } from "./nota.js";
 
 // ---------- Campos (iguais aos do registro.js do cofre) ----------
@@ -18,12 +19,13 @@ const SAUDE = [
   { titulo: "Dores", nota: "0 sem dor · 1 leve · 2 moderada · 3 forte", campos: [
     ["dor_baixo_ventre", "Baixo ventre"], ["dor_maxilar", "Maxilar"], ["dor_lado_esquerdo", "Lado esquerdo"],
     ["dor_cabeca", "Cabeça"], ["dor_pescoco", "Pescoço"], ["dor_outra", "Outra dor"],
-  ].map(([k, rot]) => ({ k, rot, tipo: "escolha", op: [[0, "0"], [1, "1"], [2, "2"], [3, "3"]] })) },
+  ].map(([k, rot]) => ({ k, rot, tipo: "escolha", op: [[0, "0"], [1, "1"], [2, "2"], [3, "3"]],
+    ...(k === "dor_outra" ? { texto: "Outra dor", dica: "onde, desde quando, o que aliviou" } : {}) })) },
   { titulo: "Remédios (doses)", campos: [
     { k: "dipirona", rot: "Dipirona", tipo: "numero", passo: 1 },
     { k: "dramin", rot: "Dramin", tipo: "numero", passo: 1 },
     { k: "miosan", rot: "Miosan", tipo: "numero", passo: 1 },
-    { k: "remedio_outro", rot: "Outro remédio", tipo: "simnao" },
+    { k: "remedio_outro", rot: "Outro remédio", tipo: "simnao", texto: "Outro remédio", dica: "qual, dose e por quê" },
   ] },
   { titulo: "Atividade física", campos: [
     { k: "natacao_m", rot: "Natação (m)", tipo: "escolha", op: [[0, "não nadei"], [700, "700"], [800, "800"], [850, "850"], [900, "900"], [1000, "1000"]] },
@@ -53,8 +55,8 @@ const est = {
 let pend = pendVazio();
 let salvando = false, deNovo = false, timer = null;
 
-function pendVazio() { return { props: {}, ponto: [], fiz: [] }; }
-function temPend() { return Object.keys(pend.props).length || pend.ponto.length || pend.fiz.length; }
+function pendVazio() { return { props: {}, ponto: [], fiz: [], entrada: [] }; }
+function temPend() { return Object.keys(pend.props).length || pend.ponto.length || pend.fiz.length || pend.entrada.length; }
 function chavePend(d) { return `registro.pend.${d}`; }
 function guardarPend() {
   if (temPend()) localStorage.setItem(chavePend(est.data), JSON.stringify(pend));
@@ -110,6 +112,9 @@ function aplicar(texto, p) {
       if (i >= 0) t = removerOQueFiz(t, i);
     }
   }
+  for (const e of p.entrada ?? []) {
+    t = e.op === "add" ? adicionarNaEntrada(t, e.trecho) : removerDaEntrada(t, e.trecho);
+  }
   return t;
 }
 
@@ -130,7 +135,7 @@ async function carregar(data) {
   est.data = data;
   est.carregado = false;
   est.erro = "";
-  pend = JSON.parse(localStorage.getItem(chavePend(data)) || "null") ?? pendVazio();
+  pend = { ...pendVazio(), ...JSON.parse(localStorage.getItem(chavePend(data)) || "{}") };
   render();
   try {
     const r = await od.ler(arquivo(data));
@@ -195,6 +200,7 @@ async function salvar() {
       props: { ...lote.props, ...pend.props },
       ponto: [...lote.ponto, ...pend.ponto],
       fiz: [...lote.fiz, ...pend.fiz],
+      entrada: [...lote.entrada, ...pend.entrada],
     };
     est.status = navigator.onLine ? "erro" : "offline";
     est.erro = navigator.onLine ? e.message : "";
@@ -294,11 +300,25 @@ function cartaoFiz(texto) {
   </section>`;
 }
 
-function cartaoSaude(p) {
+function detalhe(c, entrada) {
+  const prefixo = `${c.texto}: `;
+  const itens = entrada.filter(t => t.startsWith(prefixo));
+  return `<div class="detalhe">
+    ${itens.map(t => `<div class="nota-item"><span>${esc(t.slice(prefixo.length))}</span><button class="x" data-tirar-entrada="${esc(t)}" aria-label="apagar">✕</button></div>`).join("")}
+    <form class="linha" data-form="entrada" data-prefixo="${esc(c.texto)}">
+      <input name="txt" placeholder="${esc(c.dica)}" autocomplete="off">
+      <button>Anotar</button>
+    </form>
+  </div>`;
+}
+
+function cartaoSaude(p, texto) {
+  const entrada = lerEntrada(texto);
   return `<section class="card saude">
     <h2>Saúde e hábitos</h2>
     ${SAUDE.map(g => `<h3>${g.titulo}</h3>${g.nota ? `<p class="dica">${g.nota}</p>` : ""}
-      ${g.campos.map(c => `<div class="campo"><label>${c.rot}</label>${controle(c, p[c.k])}</div>`).join("")}`).join("")}
+      ${g.campos.map(c => `<div class="campo${c.texto ? " com-detalhe" : ""}"><label>${c.rot}</label>${controle(c, p[c.k])}</div>${c.texto ? detalhe(c, entrada) : ""}`).join("")}`).join("")}
+    <p class="dica">Os detalhes vão para a linha <b>Entrada</b> da nota.</p>
     <p class="dica">Campo vazio = não registrei. Tocar de novo na opção marcada apaga.</p>
   </section>`;
 }
@@ -316,7 +336,7 @@ function render() {
   corpo.innerHTML =
     (est.existe ? "" : `<p class="aviso leve">Ainda não há nota deste dia. Ela será criada pelo seu modelo no primeiro registro.</p>`) +
     (est.erro ? `<p class="aviso">${esc(est.erro)}</p>` : "") +
-    cartaoTrabalho(p) + cartaoFiz(texto) + cartaoSaude(p);
+    cartaoTrabalho(p) + cartaoFiz(texto) + cartaoSaude(p, texto);
   if (foco) corpo.querySelector(`[data-num="${foco}"]`)?.focus();
 }
 
@@ -348,6 +368,8 @@ function ligarEventos() {
       alterar(p => p.ponto.push({ tipo: aberto ? "parar" : "comecar", min: agoraMin() }));
     } else if (b.dataset.tirarPonto) {
       if (confirm(`Apagar o intervalo ${b.dataset.tirarPonto}?`)) alterar(p => p.ponto.push({ tipo: "remover", valor: b.dataset.tirarPonto }));
+    } else if (b.dataset.tirarEntrada) {
+      if (confirm("Apagar esta anotação?")) alterar(p => p.entrada.push({ op: "del", trecho: b.dataset.tirarEntrada }));
     } else if (b.dataset.tirarFiz) {
       if (confirm("Apagar esta linha?")) alterar(p => p.fiz.push({ op: "del", item: b.dataset.tirarFiz }));
     }
@@ -367,6 +389,9 @@ function ligarEventos() {
     if (f.dataset.form === "fiz") {
       const item = f.item.value.trim();
       if (item) alterar(p => p.fiz.push({ op: "add", item }));
+    } else if (f.dataset.form === "entrada") {
+      const txt = f.txt.value.replace(/\s+/g, " ").replace(/·/g, "-").trim();
+      if (txt) alterar(p => p.entrada.push({ op: "add", trecho: `${f.dataset.prefixo}: ${txt}` }));
     } else if (f.dataset.form === "intervalo") {
       const s = f.iv.value.replace(/\s/g, "").replace(/h/gi, ":");
       const iv = lerIntervalo(s);

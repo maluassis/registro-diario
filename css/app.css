@@ -110,6 +110,13 @@ input { font: inherit; }
   background: var(--turquesa); font-size: 20px; font-weight: 700; line-height: 1;
 }
 .un { color: var(--cinza); font-size: 14px; }
+.campo.com-detalhe { border-bottom: 0; }
+.detalhe { padding: 0 0 10px; border-bottom: 1px solid var(--linha); }
+.detalhe .linha { margin-top: 4px; }
+.nota-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  background: var(--rosa-claro); border-radius: 10px; padding: 2px 0 2px 12px; margin: 6px 0; font-size: 15px;
+}
 
 /* Telas centrais */
 .centro { max-width: 480px; margin: 0 auto; padding: 32px 20px; }

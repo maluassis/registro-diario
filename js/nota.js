@@ -177,6 +177,49 @@ export function removerOQueFiz(texto, indice) {
   return texto;
 }
 
+// ---------- Entrada ----------
+// A linha "**Entrada**: ..." guarda os detalhes de outra dor e outro remédio,
+// como manda a legenda da nota. Cada trecho do app é separado por " · ".
+
+const RE_ENTRADA = /^(\*\*Entrada\*\*:)[ \t]*(.*?)\s*$/;
+const SEP = " · ";
+
+/** Trechos da linha Entrada (separados por " · "). */
+export function lerEntrada(texto) {
+  const linha = dividir(texto).corpo.find(l => RE_ENTRADA.test(l));
+  const conteudo = linha?.match(RE_ENTRADA)[2] ?? "";
+  return conteudo ? conteudo.split(SEP).map(s => s.trim()).filter(Boolean) : [];
+}
+
+export function adicionarNaEntrada(texto, trecho) {
+  trecho = trecho.replace(/\s+/g, " ").trim();
+  if (!trecho) return texto;
+  const partes = dividir(texto);
+  const i = partes.corpo.findIndex(l => RE_ENTRADA.test(l));
+  if (i < 0) {
+    const fiz = partes.corpo.findIndex(l => RE_TITULO_FIZ.test(l.trim()));
+    const pos = fiz >= 0 ? fiz : partes.corpo.length;
+    partes.corpo.splice(pos, 0, `**Entrada**: ${trecho}`, "");
+    return juntar(partes);
+  }
+  const [, rotulo, conteudo] = partes.corpo[i].match(RE_ENTRADA);
+  partes.corpo[i] = `${rotulo} ${conteudo ? conteudo + SEP : ""}${trecho}`;
+  return juntar(partes);
+}
+
+export function removerDaEntrada(texto, trecho) {
+  const partes = dividir(texto);
+  const i = partes.corpo.findIndex(l => RE_ENTRADA.test(l));
+  if (i < 0) return texto;
+  const [, rotulo, conteudo] = partes.corpo[i].match(RE_ENTRADA);
+  const lista = conteudo.split(SEP).map(s => s.trim()).filter(Boolean);
+  const j = lista.indexOf(trecho);
+  if (j < 0) return texto;
+  lista.splice(j, 1);
+  partes.corpo[i] = `${rotulo} ${lista.join(SEP)}`;
+  return juntar(partes);
+}
+
 // ---------- Ponto ----------
 
 const RE_INTERVALO = /^(\d{1,2}):(\d{2})\s*(?:-\s*(?:(\d{1,2}):(\d{2}))?)?\s*$/;
